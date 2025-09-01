@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازار کالاف دیوتی</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+body {
+    font-family: 'Vazirmatn', sans-serif;
+    direction: rtl;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    min-height: 100vh;
+}
+header {
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    text-align: center;
+    padding: 30px 10px;
+    font-size: 24px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+main {
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 10px;
+}
+button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    color: #fff;
+}
+button:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+.btn-post { background: #ff6b6b; }
+.btn-cp { background: #4ecdc4; }
+.btn-buy { background: #1a535c; }
+.btn-delete { background: #ff4d4d; }
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+.hidden { display: none; }
+.ad-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    padding: 15px;
+    margin: 15px 0;
+    transition: 0.3s;
+}
+.ad-card:hover { transform: scale(1.02); }
+.ad-card img {
+    width: 100%;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+h2 { text-align: center; color: #333; }
+p { color: #333; }
+.cp-btn { background: #ff9f1c; margin-bottom: 10px; }
+.chat-box {
+    background: #f1f1f1;
+    border-radius: 10px;
+    padding: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+.chat-message { margin: 5px 0; }
+.chat-sender { font-weight: bold; margin-right:5px; }
+</style>
+</head>
+<body>
+
+<header>🎮 بازار کالاف دیوتی 🎮</header>
+<main>
+<h2>خوش آمدید!</h2>
+<p>یکی از گزینه‌های زیر را انتخاب کنید:</p>
+<button class="btn-post" onclick="showSection('postAd')">ثبت آگهی اکانت کالاف</button>
+<button class="btn-cp" onclick="showSection('buyCP')">خرید CP</button>
+<button class="btn-buy" onclick="showSection('buyAccount')">خرید اکانت کالاف</button>
+
+<!-- ثبت آگهی -->
+<div id="postAd" class="hidden">
+<h2>ثبت نام قبل از ثبت آگهی</h2>
+<input type="text" id="username" placeholder="نام کاربری شما">
+<button class="btn-post" onclick="registerUser()">ثبت نام</button>
+
+<div id="adForm" class="hidden">
+<h2>ثبت آگهی اکانت</h2>
+<input type="text" id="adTitle" placeholder="عنوان اکانت">
+<textarea id="adDesc" placeholder="توضیحات اکانت"></textarea>
+<input type="file" id="adImage" accept="image/*">
+<button class="btn-post" onclick="postAd()">ثبت آگهی</button>
+</div>
+</div>
+
+<!-- خرید CP -->
+<div id="buyCP" class="hidden">
+<h2>خرید CP</h2>
+<div id="cpOptions"></div>
+<p>برای خرید CP به تلگرام زیر پیام دهید:</p>
+<p><b>@afoo2010</b></p>
+</div>
+
+<!-- خرید اکانت -->
+<div id="buyAccount" class="hidden">
+<h2>لیست آگهی‌ها</h2>
+<div id="adsList"></div>
+<p style="text-align:center; margin-top:10px;">برای اعتماد بیشتر با واسط سایت معامله کنید: <b>@afoo2010</b></p>
+</div>
+
+<!-- پنجره چت -->
+<div id="chatSection" class="hidden">
+<h2>چت با فروشنده</h2>
+<div class="chat-box" id="chatBox"></div>
+<input type="text" id="chatInput" placeholder="پیام خود را وارد کنید">
+<button class="btn-post" onclick="sendMessage()">ارسال پیام</button>
+<button class="btn-delete" onclick="closeChat()">بستن چت</button>
+</div>
+
+</main>
+
+<script>
+// بخش‌ها
+function showSection(section) {
+    ['postAd','buyCP','buyAccount','chatSection'].forEach(s => document.getElementById(s).classList.add('hidden'));
+    document.getElementById(section).classList.remove('hidden');
+    if(section==='buyCP') showCPOptions();
+    if(section==='buyAccount') showAds();
+}
+
+// ثبت نام
+function registerUser() {
+    const username = document.getElementById('username').value.trim();
+    if(!username) return alert('نام کاربری را وارد کنید');
+    localStorage.setItem('username', username);
+    alert('ثبت نام موفق! حالا می‌توانید آگهی ثبت کنید.');
+    document.getElementById('adForm').classList.remove('hidden');
+}
+
+// ثبت آگهی
+function postAd() {
+    const title = document.getElementById('adTitle').value.trim();
+    const desc = document.getElementById('adDesc').value.trim();
+    const file = document.getElementById('adImage').files[0];
+    if(!title || !desc || !file) return alert('تمام فیلدها را پر کنید و عکس آپلود کنید');
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const ad = {
+            id: Date.now(),
+            user: localStorage.getItem('username'),
+            title,
+            desc,
+            image: e.target.result,
+            chat: []
+        };
+        const ads = JSON.parse(localStorage.getItem('ads')||'[]');
+        ads.push(ad);
+        localStorage.setItem('ads', JSON.stringify(ads));
+        alert('آگهی ثبت شد!');
+        document.getElementById('adTitle').value='';
+        document.getElementById('adDesc').value='';
+        document.getElementById('adImage').value='';
+        showAds();
+    };
+    reader.readAsDataURL(file);
+}
+
+// نمایش آگهی‌ها
+function showAds() {
+    const ads = JSON.parse(localStorage.getItem('ads')||'[]');
+    const container = document.getElementById('adsList');
+    container.innerHTML='';
+    if(ads.length===0) container.innerHTML='<p style="text-align:center;">هیچ آگهی ثبت نشده است.</p>';
+    ads.forEach(ad=>{
+        const div = document.createElement('div');
+        div.className='ad-card';
+        div.innerHTML = `<h3>${ad.title}</h3>
+                         <p>${ad.desc}</p>
+                         <img src="${ad.image}" alt="تصویر اکانت">
+                         <p>آگهی توسط: <b>${ad.user}</b></p>
+                         <button class="btn-buy" onclick="openChat(${ad.id})">چت با فروشنده</button>
+                         ${ad.user === localStorage.getItem('username') ? `<button class="btn-delete" onclick="deleteAd(${ad.id})">حذف آگهی</button>` : ''}`;
+        container.appendChild(div);
+    });
+}
+
+// حذف آگهی
+function deleteAd(id) {
+    if(!confirm('آیا مطمئن هستید که می‌خواهید این آگهی را حذف کنید؟')) return;
+    let ads = JSON.parse(localStorage.getItem('ads')||'[]');
+    ads = ads.filter(ad => ad.id !== id);
+    localStorage.setItem('ads', JSON.stringify(ads));
+    showAds();
+}
+
+// چت داخلی
+let currentChatId = null;
+function openChat(id) {
+    currentChatId = id;
+    showSection('chatSection');
+    loadChat();
+}
+
+function closeChat() {
+    currentChatId = null;
+    showSection('buyAccount');
+}
+
+function loadChat() {
+    const ads = JSON.parse(localStorage.getItem('ads')||'[]');
+    const ad = ads.find(a => a.id === currentChatId);
+    const box = document.getElementById('chatBox');
+    box.innerHTML = '';
+    ad.chat.forEach(msg=>{
+        const div = document.createElement('div');
+        div.className='chat-message';
+        div.innerHTML = `<span class="chat-sender">${msg.sender}:</span> ${msg.text}`;
+        box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage() {
+    const text = document.getElementById('chatInput').value.trim();
+    if(!text) return;
+    const ads = JSON.parse(localStorage.getItem('ads')||'[]');
+    const ad = ads.find(a => a.id === currentChatId);
+    const sender = localStorage.getItem('username');
+    ad.chat.push({sender,text});
+    localStorage.setItem('ads', JSON.stringify(ads));
+    document.getElementById('chatInput').value='';
+    loadChat();
+}
+
+// نمایش CP
+const cpList=[
+    {cp:80, price:82000},{cp:160, price:165000},{cp:240, price:240000},{cp:320, price:325000},
+    {cp:400, price:400000},{cp:500, price:572000},{cp:660, price:730000},{cp:740, price:815000},
+    {cp:880, price:755000},{cp:960, price:934000},{cp:1120, price:1255000},{cp:2400, price:2550000},
+    {cp:5000, price:4520000},{cp:5880, price:5300000},{cp:7400, price:7000000},{cp:10800, price:8590000}
+];
+
+function showCPOptions() {
+    const container = document.getElementById('cpOptions');
+    container.innerHTML='';
+    cpList.forEach(cp=>{
+        const btn = document.createElement('button');
+        btn.className='cp-btn';
+        btn.innerText = `${cp.cp} CP = ${cp.price.toLocaleString()} تومان`;
+        btn.onclick = ()=>alert(`${cp.cp} CP\nقیمت: ${cp.price.toLocaleString()} تومان\nبرای خرید به تلگرام @afoo2010 پیام دهید`);
+        container.appendChild(btn);
+    });
+}
+
+// بارگذاری اولیه آگهی‌ها
+document.addEventListener('DOMContentLoaded', showAds);
+</script>
+
+</body>
+</html>
